@@ -1,7 +1,6 @@
 import { useState, useRef, useEffect } from 'react';
 import { X, Camera, Loader2, RefreshCw } from 'lucide-react';
 
-// Tambahkan answerKey di props
 export default function ScannerModal({ onClose, answerKey }: { onClose: () => void, answerKey: string }) {
   const [isLoading, setIsLoading] = useState(false);
   const [result, setResult] = useState<{score: number, correct: number, total: number} | null>(null);
@@ -10,7 +9,7 @@ export default function ScannerModal({ onClose, answerKey }: { onClose: () => vo
   const videoRef = useRef<HTMLVideoElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
-  // URL NGROK ANDA (Pastikan Colab menyala)
+  // PASTIKAN URL INI SAMA DENGAN YANG DI COLAB
   const API_URL = "https://askew-anytime-unsworn.ngrok-free.dev/api/scan";
 
   useEffect(() => {
@@ -32,7 +31,7 @@ export default function ScannerModal({ onClose, answerKey }: { onClose: () => vo
     try {
       const formData = new FormData();
       formData.append("file", file);
-      formData.append("answer_key", answerKey); // Kirim kunci ke AI
+      formData.append("answer_key", answerKey); 
 
       const response = await fetch(API_URL, {
         method: "POST",
@@ -41,9 +40,15 @@ export default function ScannerModal({ onClose, answerKey }: { onClose: () => vo
       });
 
       const data = await response.json();
+      console.log("Respons dari AI:", data); // Untuk melihat data di console browser
       
       if (data.status === "success") {
-        setResult({ score: data.score, correct: data.correct, total: data.total });
+        // Set data hasil scan ke state
+        setResult({ 
+          score: data.score, 
+          correct: data.correct, 
+          total: data.total 
+        });
       } else {
         alert("Gagal memproses gambar.");
       }
@@ -121,6 +126,7 @@ export default function ScannerModal({ onClose, answerKey }: { onClose: () => vo
                 {result.score}
               </div>
               <h4 className="text-xl font-bold mb-2 text-slate-800">Skor Berhasil Dihitung!</h4>
+              {/* PERBAIKAN: Pastikan total dikurangi correct agar tidak NaN */}
               <p className="text-slate-500 mb-6">Benar: {result.correct} | Salah: {result.total - result.correct}</p>
               <button onClick={() => { setResult(null); }} className="bg-slate-900 text-white w-full py-3 rounded-lg font-medium">
                 Scan Lembar Lain

@@ -20,3 +20,10 @@ export const saveExam = async (id: string, title: string, answerKey: string) => 
     args: [id, title, answerKey]
   });
 };
+// Tambahkan di paling bawah file api.ts
+export const deleteExam = async (id: string) => {
+  await db.execute({
+    sql: "DELETE FROM exams WHERE id = ?",
+    args: [id]
+  });
+};

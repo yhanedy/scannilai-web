@@ -13,8 +13,8 @@ export default function ScannerModal({ onClose, answerKey }: { onClose: () => vo
   const fileInputRef = useRef<HTMLInputElement>(null);
   const streamRef = useRef<MediaStream | null>(null);
 
-  const API_URL = "https://askew-anytime-unsworn.ngrok-free.dev/api/scan";
-
+  const API_URL = "/api/scan";
+  
   useEffect(() => {
     const startCamera = async () => {
       try {

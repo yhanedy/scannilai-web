@@ -3,7 +3,7 @@ import { X, Camera, Loader2, RefreshCw } from 'lucide-react';
 
 export default function ScannerModal({ onClose, answerKey }: { onClose: () => void, answerKey: string }) {
   const [isLoading, setIsLoading] = useState(false);
-  const [result, setResult] = useState<{score: number, correct: number, total: number} | null>(null);
+  const [result, setResult] = useState<{score: number, correct: number, wrong: number} | null>(null);
   const [cameraError, setCameraError] = useState<string | null>(null);
   
   const videoRef = useRef<HTMLVideoElement>(null);
@@ -44,11 +44,11 @@ export default function ScannerModal({ onClose, answerKey }: { onClose: () => vo
       
       if (data.status === "success") {
         // Set data hasil scan ke state
-        setResult({ 
-          score: data.score, 
-          correct: data.correct, 
-          total: data.total 
-        });
+       setResult({ 
+      score: data.score, 
+      correct: data.correct, 
+      wrong: data.wrong 
+      });
       } else {
         alert("Gagal memproses gambar.");
       }
@@ -127,7 +127,7 @@ export default function ScannerModal({ onClose, answerKey }: { onClose: () => vo
               </div>
               <h4 className="text-xl font-bold mb-2 text-slate-800">Skor Berhasil Dihitung!</h4>
               {/* PERBAIKAN: Pastikan total dikurangi correct agar tidak NaN */}
-              <p className="text-slate-500 mb-6">Benar: {result.correct} | Salah: {result.total - result.correct}</p>
+              <p className="text-slate-500 mb-6">Benar: {result.correct} | Salah: {result.wrong}</p>
               <button onClick={() => { setResult(null); }} className="bg-slate-900 text-white w-full py-3 rounded-lg font-medium">
                 Scan Lembar Lain
               </button>

@@ -2,12 +2,12 @@ import { useState, useEffect } from 'react';
 import { Camera, Plus, Key, ScanLine } from 'lucide-react';
 import ScannerModal from './components/ScannerModal';
 import CreateExamModal from './components/CreateExamModal';
-import { getExams, saveExam } from './api'; // Import fungsi database
+import { getExams, saveExam } from './api';
 
 type Exam = {
   id: string;
   title: string;
-  answer_key: string; // Sesuaikan dengan nama kolom di database
+  answer_key: string; // Data dari Turso
 };
 
 function App() {
@@ -15,8 +15,10 @@ function App() {
   const [isCreateOpen, setIsCreateOpen] = useState(false);
   const [exams, setExams] = useState<Exam[]>([]);
   const [isLoading, setIsLoading] = useState(true);
+  
+  // Simpan ujian yang sedang aktif di-scan
+  const [activeExam, setActiveExam] = useState<Exam | null>(null);
 
-  // Ambil data dari database saat aplikasi pertama kali dibuka
   useEffect(() => {
     fetchExams();
   }, []);
@@ -32,17 +34,20 @@ function App() {
     }
   };
 
-  const handleAddExam = async (newExam: { title: string; totalQuestions: number }) => {
+  const handleAddExam = async (newExam: { title: string; totalQuestions: number, answerKey: string }) => {
     try {
-      // Simpan ke Turso (Kunci jawaban kita isi dummy dulu "{}" karena UI input kunci belum dibuat)
-      await saveExam(Date.now().toString(), newExam.title, "{}");
-      
-      // Refresh data di layar
+      // Simpan ke Turso beserta kuncinya
+      await saveExam(Date.now().toString(), newExam.title, newExam.answerKey);
       await fetchExams();
       setIsCreateOpen(false); 
     } catch (error) {
       alert("Gagal menyimpan ujian. Cek koneksi database.");
     }
+  };
+
+  const handleOpenScan = (exam: Exam) => {
+    setActiveExam(exam);
+    setIsScanOpen(true);
   };
 
   return (
@@ -83,9 +88,9 @@ function App() {
                   <span className="bg-green-100 text-green-700 text-xs font-semibold px-2 py-1 rounded">Aktif</span>
                 </div>
                 <h3 className="font-bold text-lg text-slate-800">{exam.title}</h3>
-                <p className="text-sm text-slate-500 mb-6">Ujian Tersimpan</p>
+                <p className="text-sm text-slate-500 mb-6">Kunci tersimpan</p>
                 <button 
-                  onClick={() => setIsScanOpen(true)}
+                  onClick={() => handleOpenScan(exam)} // Buka scan dengan data ujian ini
                   className="w-full bg-slate-900 hover:bg-slate-800 text-white py-2.5 rounded-lg text-sm font-medium flex items-center justify-center gap-2"
                 >
                   <Camera size={18} /> Mulai Scan Lembar
@@ -96,7 +101,13 @@ function App() {
         )}
       </main>
 
-      {isScanOpen && <ScannerModal onClose={() => setIsScanOpen(false)} />}
+      {/* Kirim data kunci jawaban ke ScannerModal */}
+      {isScanOpen && activeExam && (
+        <ScannerModal 
+          onClose={() => setIsScanOpen(false)} 
+          answerKey={activeExam.answer_key} 
+        />
+      )}
       {isCreateOpen && <CreateExamModal onClose={() => setIsCreateOpen(false)} onSave={handleAddExam} />}
     </div>
   );
